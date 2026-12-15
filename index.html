@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<title>कृषी कवच</title>
+<meta name="theme-color" content="#2b6b3a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef3ea;--surf:#fff;--ink:#1c2a1f;--mute:#566358;--line:#d3dccf;--acc:#2b6b3a;--acc-t:#fff;--tint:#dfeadb;--warn:#fff1cc;--warn-t:#6b4a00;--bad:#fde4e1;--bad-t:#8a1c14;--good:#dff3e3;--good-t:#145a2a;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121a14;--surf:#1b261e;--ink:#e8f0e9;--mute:#9db0a0;--line:#2c3b30;--acc:#6fd08a;--acc-t:#0c1f12;--tint:#203327;--warn:#3d3210;--warn-t:#f2d98a;--bad:#44201c;--bad-t:#ffb4aa;--good:#173523;--good-t:#9be3b2}}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Devanagari","Mukta","Segoe UI",system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px)}
+.app{max-width:640px;margin:0 auto;padding:0 14px calc(84px + env(safe-area-inset-bottom,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 0 8px}
+header h1{margin:0;font:700 1.5rem/1.1 Georgia,"Noto Serif Devanagari",serif;color:var(--acc)}
+header p{margin:2px 0 0;font-size:.82rem;color:var(--mute)}
+.lang{display:flex;border:1px solid var(--acc);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--acc);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--acc);color:var(--acc-t)}
+section{display:none}section.on{display:block}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.card h2{margin:0 0 8px;font-size:1.05rem}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.row input{flex:1;min-width:140px;width:auto}
+button.b{border:0;background:var(--acc);color:var(--acc-t);border-radius:10px;padding:10px 16px;font:600 1rem inherit;cursor:pointer}
+button.b.o{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chip{border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:7px 13px;font:inherit;font-size:.95rem;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--acc-t)}
+.big{font:700 2.6rem/1 Georgia,serif}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.kv div{background:var(--tint);border-radius:10px;padding:8px 10px;font-size:.92rem}
+.kv b{display:block;font-size:.8rem;color:var(--mute);font-weight:600}
+.al{border-radius:10px;padding:9px 11px;margin:6px 0;font-size:.95rem}
+.al.w{background:var(--warn);color:var(--warn-t)}.al.d{background:var(--bad);color:var(--bad-t)}.al.g{background:var(--good);color:var(--good-t)}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.day{background:var(--tint);border-radius:10px;padding:8px;text-align:center;font-size:.85rem}
+.day .ic{font-size:1.6rem}
+.lbl{display:block;margin:10px 0 4px;font-size:.88rem;color:var(--mute)}
+.res h3{margin:0 0 4px}.res p{margin:4px 0}.res small{color:var(--mute)}
+.pick button{display:block;width:100%;text-align:left;margin:4px 0;padding:9px 12px;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:10px;font:inherit;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surf);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:transparent;color:var(--mute);padding:10px 4px;font:inherit;font-size:.85rem;cursor:pointer}
+nav button .e{display:block;font-size:1.3rem}
+nav button[aria-current=true]{color:var(--acc);font-weight:700}
+a.b{display:inline-block;text-decoration:none}
+.note{font-size:.82rem;color:var(--mute);margin-top:8px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><h1 data-t="name"></h1><p data-t="tag"></p></div><div class="lang"><button id="lmr" aria-pressed="true">मराठी</button><button id="lhi" aria-pressed="false">हिन्दी</button></div></header>
+
+<section id="s0" class="on">
+<div class="card"><div class="row"><input id="qs" data-p="searchPh" autocomplete="off"><button class="b" id="bs" data-t="search"></button></div>
+<div class="row" style="margin-top:8px"><button class="b o" id="bg" data-t="gps"></button></div><div id="pl" class="pick"></div></div>
+<div id="wx"></div>
+</section>
+
+<section id="s1">
+<div class="card"><h2 data-t="pickCrop"></h2><div class="chips" id="cc"></div>
+<h2 style="margin-top:12px" data-t="pickSym"></h2><div class="chips" id="sc"></div>
+<label class="lbl" data-t="free"></label><textarea id="ft" rows="2"></textarea>
+<div class="row" style="margin-top:10px"><button class="b" id="bd" data-t="diag"></button></div></div>
+<div id="dr"></div>
+<details class="card"><summary data-t="aiSet"></summary>
+<label class="lbl">Gemini API key</label><input id="gk" type="password" autocomplete="off">
+<label class="lbl">Model</label><input id="gm" value="gemini-2.0-flash">
+<div class="row" style="margin-top:8px"><button class="b" id="gs" data-t="save"></button></div><p class="note" data-t="aiNote"></p></details>
+</section>
+
+<section id="s2">
+<div class="card"><h2 data-t="mTitle"></h2>
+<label class="lbl" data-t="crop"></label><select id="mc"></select>
+<label class="lbl" data-t="acres"></label><input id="ma" type="number" min="0" step="0.5" value="2" inputmode="decimal">
+<label class="lbl" data-t="si"></label><input id="msi" type="number" min="0" inputmode="numeric">
+<label class="lbl" data-t="pct"></label><input id="mp" type="number" min="0" step="0.5" inputmode="decimal">
+<label class="lbl" data-t="yld"></label><input id="my" type="number" min="0" inputmode="decimal">
+<label class="lbl" data-t="price"></label><input id="mpr" type="number" min="0" inputmode="numeric">
+<label class="lbl" data-t="cost"></label><input id="mco" type="number" min="0" inputmode="numeric">
+<div class="row" style="margin-top:12px"><button class="b" id="bm" data-t="calc"></button></div></div>
+<div id="mr"></div>
+<div class="card"><div class="row"><a class="b o" style="padding:10px 14px;border-radius:10px;border:1px solid var(--acc);color:var(--acc)" href="https://agmarknet.gov.in" target="_blank" rel="noopener" data-t="lMandi"></a><a class="b o" style="padding:10px 14px;border-radius:10px;border:1px solid var(--acc);color:var(--acc)" href="https://pmfby.gov.in" target="_blank" rel="noopener" data-t="lBima"></a></div><p class="note" data-t="bNote"></p></div>
+</section>
+</div>
+<nav><button id="n0" aria-current="true"><span class="e">🌦️</span><span data-t="tabW"></span></button><button id="n1"><span class="e">🌾</span><span data-t="tabD"></span></button><button id="n2"><span class="e">💰</span><span data-t="tabM"></span></button></nav>
+<script>
+var LG='mr';try{LG=localStorage.getItem('kk_lg')||'mr'}catch(e){}
+var S={
+mr:{name:'कृषी कवच',tag:'हवामान, पीक रोग आणि विमा – शेतकऱ्यासाठी',tabW:'हवामान',tabD:'पीक डॉक्टर',tabM:'भाव व विमा',searchPh:'गावाचे / शहराचे नाव',search:'शोधा',gps:'📍 माझे लोकेशन',pickLoc:'आधी गाव शोधा किंवा लोकेशन वापरा.',loading:'लोड होत आहे…',err:'माहिती मिळाली नाही. इंटरनेट आणि लोकेशन तपासा.',now:'आत्ता',rain:'पावसाची शक्यता',wind:'वारा',kmh:'किमी/तास',alerts:'सावधानता',good:'पुढील ३ दिवस मोठा धोका नाही.',days3:'पुढचे ३ दिवस',okDay:'{d}: फवारणी/कापणीसाठी चांगली वेळ.',
+aStorm:'{d}: जोराचा वारा ({v} किमी/तास). केळी/ऊस यांना आधार द्या; फवारणी करू नका.',aRain:'{d}: पावसाची शक्यता {v}%. कापणी, फवारणी आणि खत देणे पुढे ढकला.',aThun:'{d}: वादळी पावसाचा इशारा. शेतात थांबू नका; झाडाखाली आसरा घेऊ नका.',aHeat:'{d}: जास्त उष्णता ({v}°से). दुपारी काम टाळा; पिकाला सकाळी/संध्याकाळी पाणी द्या.',aCold:'{d}: थंडी ({v}°से). थंडीपासून बचावासाठी हलके पाणी द्या.',
+pickCrop:'१) पीक निवडा',pickSym:'२) लक्षणे निवडा',free:'आणखी काही सांगायचे आहे का? (ऐच्छिक, AI साठी)',diag:'निदान करा',results:'संभाव्य रोग / कीड',none:'जुळणारे निदान मिळाले नाही. पान/झाड घेऊन जवळच्या कृषी सेवा केंद्रात जा.',selFirst:'आधी पीक आणि किमान एक लक्षण निवडा.',desi:'स्वस्त / देशी उपाय',govt:'कृषी विभाग सल्ला',common:'औषधाचे प्रमाण कृषी सेवा केंद्र/KVK कडून विचारूनच वापरा.',ksk:'🗺️ जवळचे कृषी सेवा केंद्र',call:'📞 किसान कॉल सेंटर १८००-१८०-१५५१',ai:'🤖 AI कडून अधिक सल्ला',aiSet:'AI सेटिंग (ऐच्छिक)',save:'जतन करा',aiNote:'Key फक्त तुमच्या फोनमध्ये राहते. aistudio.google.com वर मोफत key मिळते.',aiNoKey:'आधी AI सेटिंगमध्ये key टाका.',aiWait:'AI विचार करत आहे…',aiWarn:'AI चा सल्ला अंदाजे असतो; औषध वापरण्यापूर्वी कृषी तज्ज्ञाला विचारा.',aiLang:'मराठी',
+mTitle:'विमा व नफ्याचा अंदाज',crop:'पीक',acres:'क्षेत्र (एकर)',si:'विमा संरक्षित रक्कम (₹/एकर)',pct:'शेतकरी हप्ता (%)',yld:'अपेक्षित उत्पादन (क्विंटल/एकर)',price:'अपेक्षित भाव (₹/क्विंटल)',cost:'खर्च (₹/एकर)',calc:'हिशोब करा',rPrem:'तुमचा विमा हप्ता',rCover:'एकूण विमा संरक्षण',rRev:'अंदाजे उत्पन्न',rProfit:'अंदाजे नफा (हप्ता वजा)',loss:'तोटा',lMandi:'आजचे बाजारभाव',lBima:'PMFBY अधिकृत साइट',bNote:'आकडे अंदाजे आहेत; तुमच्या अनुभवाप्रमाणे बदला. जिल्ह्याची अधिसूचित विमा रक्कम, हप्त्याचे दर आणि योजनेचे नियम pmfby.gov.in किंवा कृषी विभागाकडे तपासा (राज्य योजना बदलू शकतात).',
+c_cotton:'कापूस',c_banana:'केळी',c_wheat:'गहू',c_soy:'सोयाबीन',
+y_yellow:'पाने पिवळी पडणे',y_curl:'पाने गुंडाळणे/आकसणे',y_spots:'पानांवर ठिपके/डाग',y_insects:'कीड/अळ्या दिसणे',y_holes:'पान/फळ/बोंडात छिद्रे',y_powder:'पावडर/तांबेरा (पांढरा, तांबडा)',y_wilt:'झाड सुकणे/मरगळ',y_stunted:'वाढ खुंटणे',
+w0:'निरभ्र',w1:'ढगाळ',w2:'धुके',w3:'पाऊस',w4:'सरी',w5:'वादळ'},
+hi:{name:'कृषि कवच',tag:'मौसम, फसल रोग और बीमा – किसान के लिए',tabW:'मौसम',tabD:'फसल डॉक्टर',tabM:'भाव और बीमा',searchPh:'गांव / शहर का नाम',search:'खोजें',gps:'📍 मेरी लोकेशन',pickLoc:'पहले गांव खोजें या लोकेशन का उपयोग करें।',loading:'लोड हो रहा है…',err:'जानकारी नहीं मिली। इंटरनेट और लोकेशन जाँचें।',now:'अभी',rain:'बारिश की संभावना',wind:'हवा',kmh:'किमी/घंटा',alerts:'चेतावनी',good:'अगले 3 दिन कोई बड़ा खतरा नहीं।',days3:'अगले 3 दिन',okDay:'{d}: छिड़काव/कटाई के लिए अच्छा समय।',
+aStorm:'{d}: तेज हवा ({v} किमी/घंटा)। केला/गन्ने को सहारा दें; छिड़काव न करें।',aRain:'{d}: बारिश की संभावना {v}%। कटाई, छिड़काव और खाद देना टालें।',aThun:'{d}: आंधी-बारिश की चेतावनी। खेत में न रुकें; पेड़ के नीचे शरण न लें।',aHeat:'{d}: अधिक गर्मी ({v}°से)। दोपहर में काम न करें; फसल को सुबह/शाम पानी दें।',aCold:'{d}: ठंड ({v}°से)। ठंड से बचाव के लिए हल्की सिंचाई करें।',
+pickCrop:'1) फसल चुनें',pickSym:'2) लक्षण चुनें',free:'कुछ और बताना है? (वैकल्पिक, AI के लिए)',diag:'निदान करें',results:'संभावित रोग / कीट',none:'मेल खाता निदान नहीं मिला। पत्ता/पौधा लेकर नज़दीकी कृषि सेवा केंद्र जाएँ।',selFirst:'पहले फसल और कम से कम एक लक्षण चुनें।',desi:'सस्ते / देसी उपाय',govt:'कृषि विभाग सलाह',common:'दवा की मात्रा कृषि सेवा केंद्र/KVK से पूछकर ही उपयोग करें।',ksk:'🗺️ नज़दीकी कृषि सेवा केंद्र',call:'📞 किसान कॉल सेंटर 1800-180-1551',ai:'🤖 AI से और सलाह',aiSet:'AI सेटिंग (वैकल्पिक)',save:'सेव करें',aiNote:'Key सिर्फ आपके फोन में रहती है। aistudio.google.com पर मुफ्त key मिलती है।',aiNoKey:'पहले AI सेटिंग में key डालें।',aiWait:'AI सोच रहा है…',aiWarn:'AI की सलाह अनुमानित होती है; दवा इस्तेमाल से पहले कृषि विशेषज्ञ से पूछें।',aiLang:'हिन्दी',
+mTitle:'बीमा और मुनाफे का अंदाज',crop:'फसल',acres:'क्षेत्र (एकड़)',si:'बीमित राशि (₹/एकड़)',pct:'किसान प्रीमियम (%)',yld:'अपेक्षित उत्पादन (क्विंटल/एकड़)',price:'अपेक्षित भाव (₹/क्विंटल)',cost:'खर्च (₹/एकड़)',calc:'हिसाब करें',rPrem:'आपका बीमा प्रीमियम',rCover:'कुल बीमा सुरक्षा',rRev:'अनुमानित आय',rProfit:'अनुमानित मुनाफा (प्रीमियम घटाकर)',loss:'घाटा',lMandi:'आज के मंडी भाव',lBima:'PMFBY आधिकारिक साइट',bNote:'आंकड़े अनुमानित हैं; अपने अनुभव से बदलें। जिले की अधिसूचित बीमित राशि, प्रीमियम दर और योजना के नियम pmfby.gov.in या कृषि विभाग से जाँचें (राज्य योजनाएँ बदल सकती हैं)।',
+c_cotton:'कपास',c_banana:'केला',c_wheat:'गेहूं',c_soy:'सोयाबीन',
+y_yellow:'पत्ते पीले पड़ना',y_curl:'पत्ते मुड़ना/सिकुड़ना',y_spots:'पत्तों पर धब्बे/दाग',y_insects:'कीड़े/इल्ली दिखना',y_holes:'पत्ते/फल/डोडी में छेद',y_powder:'पाउडर/रतुआ (सफेद, लाल)',y_wilt:'पौधा सूखना/मुरझाना',y_stunted:'बढ़वार रुकना',
+w0:'साफ',w1:'बादल',w2:'कोहरा',w3:'बारिश',w4:'बौछार',w5:'तूफान'}};
+function t(k){return S[LG][k]}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function $(i){return document.getElementById(i)}
+var CROPS=['cotton','banana','wheat','soy'],SYM=['yellow','curl','spots','insects','holes','powder','wilt','stunted'];
+/* [crop, symptoms, mrName, mrDesi, mrGovt, hiName, hiDesi, hiGovt] */
+var DIS=[
+['cotton','holes,insects','गुलाबी बोंडअळी','कामगंध सापळे लावा, निंबोळी अर्क ५% फवारा, बाधित बोंडे गोळा करून नष्ट करा.','हंगामानंतर पीक अवशेष नष्ट करा; बोंडअळी वाढल्यास कृषी विभागाला कळवा.','गुलाबी सुंडी','फेरोमोन ट्रैप लगाएँ, नीम अर्क 5% छिड़कें, प्रभावित डोडियाँ इकट्ठा कर नष्ट करें।','सीजन के बाद फसल अवशेष नष्ट करें; प्रकोप बढ़े तो कृषि विभाग को बताएँ।'],
+['cotton','curl,yellow,insects','रसशोषक किडी (मावा, तुडतुडे, पांढरी माशी)','पिवळे चिकट सापळे, निंबोळी अर्क ५% किंवा कडुनिंब तेल फवारा, मित्र किडी जपा.','नुकसान पातळी ओलांडल्यावरच कृषी सेवा केंद्राच्या सल्ल्याने औषध वापरा.','रस चूसक कीट (माहू, जैसिड, सफेद मक्खी)','पीले चिपचिपे ट्रैप, नीम अर्क 5% या नीम तेल छिड़कें, मित्र कीट बचाएँ।','नुकसान स्तर पार होने पर ही कृषि सेवा केंद्र की सलाह से दवा लें।'],
+['cotton','curl,stunted','लीफ कर्ल व्हायरस (पाने गुंडाळणे)','बाधित झाडे उपटून नष्ट करा, पांढरी माशी नियंत्रणासाठी पिवळे सापळे लावा, तण काढा.','पुढील हंगामात प्रतिरोधक वाणाबद्दल KVK कडून माहिती घ्या.','पत्ती मोड़क वायरस','प्रभावित पौधे उखाड़कर नष्ट करें, सफेद मक्खी के लिए पीले ट्रैप लगाएँ, खरपतवार हटाएँ।','अगले सीजन में प्रतिरोधी किस्म के बारे में KVK से पूछें।'],
+['cotton','wilt,yellow','मर / मुळकुज','पाण्याचा निचरा सुधारा, जास्त पाणी टाळा, ट्रायकोडर्मा कुजलेल्या शेणखतात मिसळून द्या.','माती परीक्षण करा आणि कृषी सेवा केंद्राचा सल्ला घ्या.','उकठा / जड़ गलन','पानी निकासी सुधारें, ज्यादा पानी न दें, ट्राइकोडर्मा सड़ी गोबर खाद में मिलाकर दें।','मिट्टी की जाँच कराएँ और कृषि सेवा केंद्र से सलाह लें।'],
+['cotton','spots','पानांवरील ठिपके (अल्टरनेरिया)','बाधित पाने काढा, झाडांत अंतर ठेवा, निंबोळी/गोमूत्र हलकी फवारणी.','गरज असल्यास बुरशीनाशक कृषी तज्ज्ञाच्या सल्ल्याने.','पत्ती धब्बा (अल्टरनेरिया)','प्रभावित पत्ते हटाएँ, पौधों में दूरी रखें, नीम/गोमूत्र की हल्की फुहार।','जरूरत हो तो फफूंदनाशक विशेषज्ञ की सलाह से।'],
+['banana','spots,yellow','सिगाटोका (करपा)','बाधित पाने कापून जाळा, बागेत निचरा ठेवा, जास्त घनता टाळा.','बुरशीनाशक शिफारस KVK कडून घ्या.','सिगाटोका (पत्ती धब्बा)','प्रभावित पत्ते काटकर जलाएँ, बाग में निकासी रखें, ज्यादा घनत्व न रखें।','फफूंदनाशक की सिफारिश KVK से लें।'],
+['banana','wilt,yellow','पनामा मर (फ्युजेरियम)','बाधित झाड काढून नष्ट करा, रोगमुक्त/टिश्यू कल्चर रोपे लावा, ट्रायकोडर्मा वापरा.','बाधित जमिनीत पुन्हा केळी लावू नका; कृषी विभागाशी संपर्क करा.','पनामा विल्ट (फ्यूजेरियम)','प्रभावित पौधा हटाकर नष्ट करें, रोगमुक्त/टिश्यू कल्चर पौधे लगाएँ, ट्राइकोडर्मा दें।','प्रभावित खेत में दोबारा केला न लगाएँ; कृषि विभाग से संपर्क करें।'],
+['banana','stunted,curl','बंची टॉप व्हायरस (शेंडा गुच्छ)','बाधित झाडे ताबडतोब उपटा, मावा नियंत्रण करा, टिश्यू कल्चर रोपे वापरा.','रोगमुक्त लागवड साहित्यच वापरा.','बंची टॉप वायरस','प्रभावित पौधे तुरंत उखाड़ें, माहू नियंत्रण करें, टिश्यू कल्चर पौधे लें।','रोगमुक्त रोपण सामग्री ही उपयोग करें।'],
+['banana','holes,insects,wilt','खोडकिडा / सोंडे भुंगा','खोडाजवळ स्वच्छता ठेवा, कंद प्रक्रिया करून लावा, सापळे वापरा.','प्रादुर्भाव वाढल्यास KVK चा सल्ला घ्या.','तना छेदक / घुन','तने के पास सफाई रखें, कंद उपचार कर लगाएँ, ट्रैप उपयोग करें।','प्रकोप बढ़े तो KVK की सलाह लें।'],
+['wheat','powder,yellow','तांबेरा (गेरुआ)','प्रतिरोधक वाण वापरा, जास्त नत्र खत टाळा, शेतात लवकर लक्ष ठेवा.','लक्षणे दिसताच KVK/कृषी विभागाला कळवा.','रतुआ (गेरुआ)','प्रतिरोधी किस्म लगाएँ, ज्यादा नाइट्रोजन न दें, खेत की जल्दी निगरानी करें।','लक्षण दिखते ही KVK/कृषि विभाग को बताएँ।'],
+['wheat','powder','भुरी (पावडरी मिल्ड्यू)','पिकात हवा खेळती ठेवा, जास्त नत्र टाळा, गंधक (सल्फर) आधारित उपाय सल्ल्याने.','बुरशीनाशकाची शिफारस कृषी सेवा केंद्राकडून घ्या.','चूर्णिल आसिता (पाउडरी मिल्ड्यू)','फसल में हवा का आवागमन रखें, ज्यादा नाइट्रोजन न दें, गंधक आधारित उपाय सलाह से।','फफूंदनाशक की सिफारिश कृषि सेवा केंद्र से लें।'],
+['wheat','insects,curl,yellow','मावा','निंबोळी अर्क ५%, लेडी बर्ड सारख्या मित्र किडी जपा.','प्रादुर्भाव जास्त असेल तरच कृषी सेवा केंद्राच्या सल्ल्याने औषध.','माहू (एफिड)','नीम अर्क 5%, लेडी बर्ड जैसे मित्र कीट बचाएँ।','प्रकोप ज्यादा हो तभी कृषि सेवा केंद्र की सलाह से दवा।'],
+['wheat','wilt,stunted','वाळवी (उधई)','पूर्ण कुजलेले शेणखत वापरा, बीजप्रक्रिया करा, वेळेवर पाणी द्या.','जमिनीतील वाळवीसाठी KVK कडून उपाय विचारा.','दीमक','पूरी तरह सड़ी गोबर खाद डालें, बीज उपचार करें, समय पर पानी दें।','जमीन की दीमक के लिए KVK से उपाय पूछें।'],
+['soy','yellow,stunted','पिवळा मोझॅक','बाधित झाडे काढा, पांढरी माशी नियंत्रणासाठी पिवळे सापळे लावा, तण काढा.','प्रतिरोधक वाणाबद्दल KVK कडून विचारा.','पीला मोज़ेक','प्रभावित पौधे हटाएँ, सफेद मक्खी के लिए पीले ट्रैप लगाएँ, खरपतवार हटाएँ।','प्रतिरोधी किस्म के बारे में KVK से पूछें।'],
+['soy','wilt,insects','खोडमाशी / चक्रीभुंगा','वेळेवर पेरणी करा, बाधित झाडे काढा, निंबोळी अर्क फवारा.','प्रादुर्भाव वाढल्यास कृषी विभागाचा सल्ला घ्या.','तना मक्खी / गर्डल बीटल','समय पर बुवाई करें, प्रभावित पौधे हटाएँ, नीम अर्क छिड़कें।','प्रकोप बढ़े तो कृषि विभाग की सलाह लें।'],
+['soy','holes,insects','पाने खाणाऱ्या अळ्या','पक्षी थांबे लावा, कामगंध सापळे वापरा, निंबोळी अर्क ५% फवारा, अळ्या हाताने वेचा.','आर्थिक नुकसान पातळीनुसारच औषध; कृषी सेवा केंद्राचा सल्ला घ्या.','पत्ती खाने वाली इल्लियाँ','पक्षी बैठक लगाएँ, फेरोमोन ट्रैप उपयोग करें, नीम अर्क 5% छिड़कें, इल्लियाँ हाथ से चुनें।','आर्थिक नुकसान स्तर के अनुसार ही दवा; कृषि सेवा केंद्र की सलाह लें।'],
+['soy','spots,powder','पानांवरील ठिपके / तांबेरा','बाधित पाने काढा, पिकांची फेरपालट करा, पुढील हंगामात बीजप्रक्रिया करा.','बुरशीनाशक शिफारस KVK कडून घ्या.','पत्ती धब्बे / रतुआ','प्रभावित पत्ते हटाएँ, फसल चक्र अपनाएँ, अगले सीजन में बीज उपचार करें।','फफूंदनाशक की सिफारिश KVK से लें।']];
+var BM={cotton:{si:45000,p:5,y:8,pr:7000,co:30000},banana:{si:100000,p:5,y:250,pr:1500,co:100000},wheat:{si:30000,p:1.5,y:15,pr:2500,co:15000},soy:{si:35000,p:2,y:8,pr:4600,co:18000}};
+var loc=null,W=null,crop=null,sel={},lastRes=[];
+try{loc=JSON.parse(localStorage.getItem('kk_loc')||'null')}catch(e){}
+function tr(){document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=t(e.dataset.t)});document.querySelectorAll('[data-p]').forEach(function(e){e.placeholder=t(e.dataset.p)});document.documentElement.lang=LG;$('lmr').setAttribute('aria-pressed',LG==='mr');$('lhi').setAttribute('aria-pressed',LG==='hi');document.title=t('name')}
+function tab(i){[0,1,2].forEach(function(j){$('s'+j).className=j===i?'on':'';$('n'+j).setAttribute('aria-current',j===i)})}
+[0,1,2].forEach(function(i){$('n'+i).onclick=function(){tab(i)}});
+function setLang(l){LG=l;try{localStorage.setItem('kk_lg',l)}catch(e){}tr();drawCrops();drawSym();fillMC();if(W)drawWx();if(lastRes.length)showDiag();else $('dr').innerHTML='';$('mr').innerHTML=''}
+$('lmr').onclick=function(){setLang('mr')};$('lhi').onclick=function(){setLang('hi')};
+/* weather */
+function wxi(c){if(c>=95)return['⛈️',t('w5')];if(c>=80)return['🌦️',t('w4')];if(c>=51&&c<=67)return['🌧️',t('w3')];if(c===45||c===48)return['🌫️',t('w2')];if(c===0)return['☀️',t('w0')];return['⛅',t('w1')]}
+function dn(s,i){if(i===0)return t('now');var d=new Date(s+'T00:00');return d.toLocaleDateString(LG==='mr'?'mr-IN':'hi-IN',{weekday:'short',day:'numeric',month:'short'})}
+function loadWx(){if(!loc){$('wx').innerHTML='<div class="card">'+esc(t('pickLoc'))+'</div>';return}
+$('wx').innerHTML='<div class="card">'+esc(t('loading'))+'</div>';
+fetch('https://api.open-meteo.com/v1/forecast?latitude='+loc.lat+'&longitude='+loc.lon+'&current=temperature_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=3').then(function(r){return r.json()}).then(function(j){if(!j.daily)throw 0;W=j;drawWx()}).catch(function(){$('wx').innerHTML='<div class="card">'+esc(t('err'))+'</div>'})}
+function fm(s,o){return s.replace(/\{(\w)\}/g,function(_,k){return o[k]})}
+function drawWx(){var c=W.current,d=W.daily,x=wxi(c.weather_code),al=[],okd=null;
+for(var i=0;i<3;i++){var n=dn(d.time[i],i),w=Math.round(d.wind_speed_10m_max[i]),p=d.precipitation_probability_max[i],hi=Math.round(d.temperature_2m_max[i]),lo=Math.round(d.temperature_2m_min[i]),cd=d.weather_code[i];
+if(cd>=95)al.push(['d',fm(t('aThun'),{d:n})]);
+if(w>=40)al.push(['d',fm(t('aStorm'),{d:n,v:w})]);
+if(p>=70)al.push(['w',fm(t('aRain'),{d:n,v:p})]);
+if(hi>=40)al.push(['w',fm(t('aHeat'),{d:n,v:hi})]);
+if(lo<=10)al.push(['w',fm(t('aCold'),{d:n,v:lo})]);
+if(okd===null&&p<30&&w<20&&cd<51)okd=n}
+if(okd!==null)al.push(['g',fm(t('okDay'),{d:okd})]);
+if(!al.length)al.push(['g',t('good')]);
+var h='<div class="card"><div style="font-size:.9rem;color:var(--mute)">'+esc(loc.name)+'</div><div class="row" style="align-items:center"><span class="big">'+Math.round(c.temperature_2m)+'°</span><span style="font-size:2rem">'+x[0]+'</span><span>'+esc(x[1])+'</span></div><div class="kv"><div><b>'+t('rain')+'</b>'+d.precipitation_probability_max[0]+'%</div><div><b>'+t('wind')+'</b>'+Math.round(c.wind_speed_10m)+' '+t('kmh')+'</div></div></div>';
+h+='<div class="card"><h2>'+t('alerts')+'</h2>'+al.map(function(a){return '<div class="al '+a[0]+'">'+esc(a[1])+'</div>'}).join('')+'</div>';
+h+='<div class="card"><h2>'+t('days3')+'</h2><div class="days">'+[0,1,2].map(function(i){var z=wxi(d.weather_code[i]);return '<div class="day"><div>'+esc(dn(d.time[i],i))+'</div><div class="ic">'+z[0]+'</div><div>'+Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'°</div><div>💧'+d.precipitation_probability_max[i]+'%</div></div>'}).join('')+'</div></div>';
+$('wx').innerHTML=h}
+function chooseLoc(o){loc=o;try{localStorage.setItem('kk_loc',JSON.stringify(o))}catch(e){}$('pl').innerHTML='';loadWx()}
+$('bs').onclick=function(){var q=$('qs').value.trim();if(!q)return;fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){var a=j.results||[];$('pl').innerHTML=a.map(function(r,i){return '<button type="button" data-i="'+i+'">'+esc(r.name+(r.admin1?', '+r.admin1:'')+', '+(r.country||''))+'</button>'}).join('');$('pl').onclick=function(e){var b=e.target.closest('button');if(b){var r=a[+b.dataset.i];chooseLoc({name:r.name+(r.admin1?', '+r.admin1:''),lat:r.latitude,lon:r.longitude})}}}).catch(function(){$('pl').textContent=t('err')})};
+$('qs').addEventListener('keydown',function(e){if(e.key==='Enter')$('bs').click()});
+$('bg').onclick=function(){if(!navigator.geolocation){$('pl').textContent=t('err');return}navigator.geolocation.getCurrentPosition(function(p){chooseLoc({name:'📍 '+p.coords.latitude.toFixed(2)+', '+p.coords.longitude.toFixed(2),lat:p.coords.latitude,lon:p.coords.longitude})},function(){$('pl').textContent=t('err')},{timeout:10000})};
+/* doctor */
+function drawCrops(){$('cc').innerHTML=CROPS.map(function(c){return '<button type="button" class="chip" data-c="'+c+'" aria-pressed="'+(crop===c)+'">'+t('c_'+c)+'</button>'}).join('')}
+function drawSym(){$('sc').innerHTML=SYM.map(function(s){return '<button type="button" class="chip" data-s="'+s+'" aria-pressed="'+(!!sel[s])+'">'+t('y_'+s)+'</button>'}).join('')}
+$('cc').onclick=function(e){var b=e.target.closest('.chip');if(b){crop=b.dataset.c;drawCrops()}};
+$('sc').onclick=function(e){var b=e.target.closest('.chip');if(b){var s=b.dataset.s;sel[s]=!sel[s];drawSym()}};
+function showDiag(){var o=LG==='mr'?[2,3,4]:[5,6,7],h='<div class="card res"><h2>'+t('results')+'</h2>';
+if(!lastRes.length)h+='<p>'+esc(t('none'))+'</p>';
+lastRes.forEach(function(d){h+='<h3>'+esc(d[o[0]])+'</h3><p><b>'+t('desi')+':</b> '+esc(d[o[1]])+'</p><p><b>'+t('govt')+':</b> '+esc(d[o[2]])+'</p><hr style="border:0;border-top:1px solid var(--line)">'});
+h+='<p><small>'+esc(t('common'))+'</small></p><div class="row"><a class="b o" style="padding:10px 14px;border-radius:10px;border:1px solid var(--acc);color:var(--acc)" target="_blank" rel="noopener" href="https://www.google.com/maps/search/Krishi+Seva+Kendra+near+me">'+t('ksk')+'</a><a class="b o" style="padding:10px 14px;border-radius:10px;border:1px solid var(--acc);color:var(--acc)" href="tel:18001801551">'+t('call')+'</a></div><div class="row" style="margin-top:10px"><button class="b" id="ba">'+t('ai')+'</button></div><div id="ao" class="note" style="white-space:pre-wrap"></div></div>';
+$('dr').innerHTML=h;$('ba').onclick=askAI}
+$('bd').onclick=function(){var ks=SYM.filter(function(s){return sel[s]});if(!crop||!ks.length){$('dr').innerHTML='<div class="card">'+esc(t('selFirst'))+'</div>';lastRes=[];return}
+var sc=DIS.filter(function(d){return d[0]===crop}).map(function(d){var m=d[1].split(',').filter(function(s){return sel[s]}).length;return[m,d]}).filter(function(a){return a[0]>0});
+sc.sort(function(a,b){return b[0]-a[0]});lastRes=sc.slice(0,3).map(function(a){return a[1]});showDiag()};
+function gk(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+$('gk').value=gk('kk_key');if(gk('kk_model'))$('gm').value=gk('kk_model');
+$('gs').onclick=function(){try{localStorage.setItem('kk_key',$('gk').value.trim());localStorage.setItem('kk_model',$('gm').value.trim())}catch(e){}$('gs').textContent='✔'};
+function askAI(){var o=$('ao'),k=gk('kk_key'),m=gk('kk_model')||'gemini-2.0-flash';if(!k){o.textContent=t('aiNoKey');return}
+o.textContent=t('aiWait');var ks=SYM.filter(function(s){return sel[s]}).map(function(s){return S.hi['y_'+s]}).join(', ');
+var p='You are an agriculture advisor for Indian farmers. Crop: '+S.hi['c_'+crop]+'. Symptoms: '+ks+'. Farmer notes: '+$('ft').value+'. Reply in '+t('aiLang')+' in simple words, max 6 short lines: likely cause, cheap home/desi remedy first, then what to ask the Krishi Seva Kendra. Do NOT give chemical doses.';
+fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:p}]}]})}).then(function(r){return r.json()}).then(function(j){var x=j.candidates&&j.candidates[0]&&j.candidates[0].content.parts[0].text;o.textContent=x?x+'\n\n'+t('aiWarn'):t('err')}).catch(function(){o.textContent=t('err')})}
+/* bima */
+function fillMC(){var v=$('mc').value||'cotton';$('mc').innerHTML=CROPS.map(function(c){return '<option value="'+c+'">'+t('c_'+c)+'</option>'}).join('');$('mc').value=v}
+function setDef(){var b=BM[$('mc').value];$('msi').value=b.si;$('mp').value=b.p;$('my').value=b.y;$('mpr').value=b.pr;$('mco').value=b.co}
+$('mc').onchange=setDef;
+function inr(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
+$('bm').onclick=function(){var a=+$('ma').value||0,si=+$('msi').value||0,p=+$('mp').value||0,y=+$('my').value||0,pr=+$('mpr').value||0,co=+$('mco').value||0;
+var prem=a*si*p/100,cover=a*si,rev=a*y*pr,profit=rev-a*co-prem;
+$('mr').innerHTML='<div class="card"><div class="kv"><div><b>'+t('rPrem')+'</b>'+inr(prem)+'</div><div><b>'+t('rCover')+'</b>'+inr(cover)+'</div><div><b>'+t('rRev')+'</b>'+inr(rev)+'</div><div class="'+'" style="'+(profit<0?'background:var(--bad);color:var(--bad-t)':'background:var(--good);color:var(--good-t)')+'"><b>'+t('rProfit')+(profit<0?' ('+t('loss')+')':'')+'</b>'+inr(profit)+'</div></div></div>'};
+tr();drawCrops();drawSym();fillMC();setDef();loadWx();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
