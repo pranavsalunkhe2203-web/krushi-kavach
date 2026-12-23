@@ -1,0 +1,11 @@
+import w from './worker/index.js';
+import assert from 'node:assert';
+const env = { ALLOWED_ORIGIN: 'https://a', GEMINI_MODEL: 'm', GEMINI_API_KEY: 'k', LIMITER: { limit: async () => ({ success: true }) } };
+globalThis.fetch = async () => new Response('data: {}\n');
+const call = (body, origin = 'https://a', e = env) => w.fetch(new Request('https://x', { method: 'POST', headers: { Origin: origin }, body }), e);
+const ok = JSON.stringify({ messages: [{ role: 'user', text: 'hi' }] });
+assert.equal((await call(ok)).status, 200);
+assert.equal((await call(ok, 'https://evil')).status, 403);
+assert.equal((await call('null')).status, 400);
+assert.equal((await call(ok, 'https://a', { ...env, LIMITER: { limit: async () => ({ success: false }) } })).status, 429);
+console.log('4 worker tests passed');

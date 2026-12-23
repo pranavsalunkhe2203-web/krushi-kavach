@@ -1,0 +1,93 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Krushi Kavach — Your AI Farming Partner</title>
+<style>
+:root{--bg:#f7faf6;--side:#edf4ec;--ink:#17261b;--line:#d5e1d2;--leaf:#26723b;--muted:#607264;color-scheme:light}
+
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;background:var(--bg);color:var(--ink);font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+aside{width:270px;background:linear-gradient(160deg,#eaf4e9,#f4f8f1);padding:20px 14px;display:flex;flex-direction:column;gap:12px;overflow:auto;border-right:1px solid var(--line)}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+button,select,input,textarea{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-width:100%}
+button{cursor:pointer;transition:background .15s,border-color .15s}button:hover{border-color:var(--leaf)}.go{background:var(--leaf);color:#fff;border-color:var(--leaf);font-weight:650;padding-inline:18px}.go:hover{background:#1e5e30}
+#log{flex:1;overflow:auto;padding:28px 20px 20px}#log>*{max-width:780px;margin:0 auto 18px}
+.m{white-space:normal;overflow-wrap:anywhere}.user{background:#e8f1e6;padding:12px 16px;border-radius:16px 16px 4px 16px;margin-left:auto!important;max-width:min(78%,780px)!important}.model{padding:3px 2px}.model p{margin:0 0 12px}.model h1,.model h2,.model h3{line-height:1.3;margin:18px 0 8px}.model ul,.model ol{padding-left:24px;margin:8px 0 14px}.model li{margin:4px 0}.model code{background:#e9eee8;padding:2px 5px;border-radius:5px}.model strong{font-weight:750;color:#183f25}.thinking{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;padding:10px 2px}.spinner{width:17px;height:17px;border:2px solid #c9d9c9;border-top-color:var(--leaf);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+footer{display:flex;gap:10px;padding:16px 20px 20px;flex-wrap:wrap;border-top:1px solid var(--line);background:#fff}textarea{flex:1;min-width:180px;resize:none;min-height:52px;max-height:150px;outline:none}textarea:focus,input:focus,select:focus{border-color:var(--leaf);outline:2px solid #26723b22}#photo{max-width:210px}aside strong{font-size:19px}aside small{color:var(--muted)}#chats{display:grid;gap:6px}#chats button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menu{display:none;margin:8px;align-self:start}
+@media(max-width:700px){aside{display:none;position:fixed;inset:0 20% 0 0;width:auto;z-index:2}aside.open{display:flex}#menu{display:block}}
+</style>
+<aside id="side"><strong>🌿 Krushi Kavach</strong><small>Your AI farming partner</small><button id="new" class="go">New chat</button>
+<label>Answer language<br><select id="language"></select></label>
+<label>State or UT<br><select id="state"></select></label>
+<input id="district" placeholder="District">
+<div id="chats"></div><button id="del">Delete this chat</button><a href="./">Weather and calculator</a>
+<small>Founded by Pranav Salunkhe<br>AI powered by Google Gemini.<br>Chats stay on this device. AI can make mistakes; verify important farm decisions.</small></aside>
+<main><button id="menu">Menu</button><div id="log" aria-live="polite"></div>
+<footer><input type="file" id="photo" accept="image/jpeg,image/png,image/webp" aria-label="Crop photo"><textarea id="q" rows="2" dir="auto" placeholder="Ask about your crop" aria-label="Question"></textarea><button id="send" class="go">Send</button></footer></main>
+<script>
+const API = 'https://krushi-kavach-api.pranavmore2203.workers.dev';// paste your Worker URL here after deploying
+const $ = id => document.getElementById(id);
+const fill = (el, s) => s.split(',').forEach(v => el.add(new Option(v)));
+fill($('language'), 'Marathi,Hindi,English,Assamese,Bengali,Bodo,Dogri,Gujarati,Kannada,Kashmiri,Konkani,Maithili,Malayalam,Manipuri,Nepali,Odia,Punjabi,Sanskrit,Santali,Sindhi,Tamil,Telugu,Urdu');
+fill($('state'), 'Maharashtra,Andhra Pradesh,Arunachal Pradesh,Assam,Bihar,Chhattisgarh,Goa,Gujarat,Haryana,Himachal Pradesh,Jharkhand,Karnataka,Kerala,Madhya Pradesh,Manipur,Meghalaya,Mizoram,Nagaland,Odisha,Punjab,Rajasthan,Sikkim,Tamil Nadu,Telangana,Tripura,Uttar Pradesh,Uttarakhand,West Bengal,Andaman and Nicobar Islands,Chandigarh,Dadra and Nagar Haveli and Daman and Diu,Delhi,Jammu and Kashmir,Ladakh,Lakshadweep,Puducherry');
+let chats = [], cur = 0, stop;
+try { chats = JSON.parse(localStorage.kkChats || '[]'); const p = JSON.parse(localStorage.kkPrefs || '{}'); for (const k in p) $(k).value = p[k]; } catch {}
+if (!chats.length) chats = [[]];
+const save = () => { try { localStorage.kkChats = JSON.stringify(chats); localStorage.kkPrefs = JSON.stringify({ language: $('language').value, state: $('state').value, district: $('district').value }); } catch {} };
+const add = (cls, t) => { const d = document.createElement('div'); d.className = cls; d.dir = 'auto'; if (cls.includes('model')) renderMarkdown(d, t); else d.textContent = t; $('log').append(d); return d; };
+// Render a safe, small Markdown subset without inserting user/AI HTML.
+function renderMarkdown(el, source) {
+  el.replaceChildren();
+  const inline = (parent, line) => {
+    const re = /(\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`)/g; let at = 0, m;
+    while ((m = re.exec(line))) { if (m.index > at) parent.append(document.createTextNode(line.slice(at, m.index))); const node = document.createElement(m[2] ? 'strong' : m[3] ? 'em' : 'code'); node.textContent = m[2] || m[3] || m[4]; parent.append(node); at = re.lastIndex; }
+    if (at < line.length) parent.append(document.createTextNode(line.slice(at)));
+  };
+  let list = null;
+  for (const raw of String(source || '').split(/\r?\n/)) {
+    const line = raw.trim(); if (!line) { list = null; continue; }
+    const heading = line.match(/^(#{1,3})\s+(.+)$/);
+    const bullet = line.match(/^[-*]\s+(.+)$/); const numbered = line.match(/^\d+[.)]\s+(.+)$/);
+    if (heading) { list = null; const h = document.createElement('h' + heading[1].length); inline(h, heading[2]); el.append(h); }
+    else if (bullet || numbered) { const tag = bullet ? 'ul' : 'ol'; if (!list || list.tagName.toLowerCase() !== tag) { list = document.createElement(tag); el.append(list); } const li = document.createElement('li'); inline(li, (bullet || numbered)[1]); list.append(li); }
+    else { list = null; const p = document.createElement('p'); inline(p, line); el.append(p); }
+  }
+}
+function draw() {
+  $('log').textContent = '';
+  if (!chats[cur].length) add('m', 'Ask a farming question, or attach a photo of the affected leaf.');
+  chats[cur].forEach(m => add('m ' + m.role, m.text));
+  $('chats').textContent = '';
+  chats.forEach((c, i) => { const b = document.createElement('button'); b.textContent = (c[0]?.text || 'New chat').slice(0, 28); b.onclick = () => { if (stop) return; cur = i; $('side').className = ''; draw(); }; $('chats').append(b); });
+}
+async function send() {
+  if (stop) return stop.abort();
+  const q = $('q').value.trim(), file = $('photo').files[0];
+  if (!q && !file) return;
+  if (!API) return add('m', 'AI chat is not set up yet. The app owner needs to add the server address.');
+  if (file && file.size > 4e6) return add('m', 'Choose a photo smaller than 4 MB.');
+  const chat = chats[cur];
+  chat.push({ role: 'user', text: q || 'Check this crop photo.' }); $('q').value = ''; $('photo').value = ''; draw();
+  const out = document.createElement('div'); out.className = 'thinking'; out.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Krushi AI is thinking…</span>'; $('log').append(out); let answer = '';
+  stop = new AbortController(); $('send').textContent = 'Stop';
+  try {
+    const image = file && { type: file.type, data: await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(file); }) };
+    const res = await fetch(API, { method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: chat, image, language: $('language').value, state: $('state').value, district: $('district').value }) });
+    if (!res.ok) throw Error((await res.json()).error);
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader(); let buf = '';
+    for (;;) {
+      const { value, done } = await reader.read(); if (done) break;
+      const lines = (buf += value).split('\n'); buf = lines.pop();
+      for (const l of lines) if (l.startsWith('data:')) { answer += JSON.parse(l.slice(5)).candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || ''; if (answer) { out.className = 'm model'; renderMarkdown(out, answer); $('log').scrollTop = $('log').scrollHeight; } }
+    }
+    if (!answer) throw Error('No answer received. Try again.');
+    $('photo').value = '';
+  } catch (e) { if (!answer) { out.className = 'm'; out.textContent = e.name === 'AbortError' ? 'Stopped.' : 'Could not get an answer: ' + e.message; } }
+  if (answer) chat.push({ role: 'model', text: answer }); else chat.pop();
+  stop = null; $('send').textContent = 'Send'; save();
+}
+$('send').onclick = send;
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+$('new').onclick = () => { if (stop) return; chats.unshift([]); cur = 0; $('side').className = ''; draw(); };
+$('del').onclick = () => { if (stop) return; chats.splice(cur, 1); if (!chats.length) chats = [[]]; cur = 0; save(); draw(); };
+$('menu').onclick = () => $('side').classList.add('open');
+['language', 'state', 'district'].forEach(k => $(k).onchange = save);
+draw();
+</script></html>
