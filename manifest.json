@@ -1,12 +1,12 @@
 {
   "name": "Krushi Kavach",
   "short_name": "Krushi Kavach",
-  "description": "AI farming assistant and digital tools for Indian farmers",
+  "description": "A free, premium-designed AI farming companion for Indian farmers.",
   "start_url": "./chat.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f7f1",
-  "theme_color": "#123b2a",
+  "background_color": "#f4f7f2",
+  "theme_color": "#103b2b",
   "lang": "en-IN",
   "icons": [
     {

@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#123b2a"><meta name="description" content="Krushi Kavach — AI farming assistant for Indian farmers">
+<meta name="theme-color" content="#103b2b"><meta name="color-scheme" content="light"><meta name="description" content="Krushi Kavach — AI farming assistant for Indian farmers">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
-<title>Krushi Kavach — Farmer's Digital Companion</title>
+<title>Krushi Kavach — Smart Farming Companion</title>
 <style>
 :root{--bg:#f3f7f1;--panel:#fff;--ink:#17271d;--muted:#68786d;--line:#dce7dc;--green:#17643b;--green2:#0e3c29;--lime:#d8edbd;--gold:#e9bd52;--shadow:0 12px 35px #173b2410}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e9bd52;outline-offset:2px}
@@ -14,6 +14,50 @@
 .camera-dialog{width:min(560px,calc(100% - 28px));border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 25px 80px #0005}.camera-dialog::backdrop{background:#071b10b8;backdrop-filter:blur(4px)}.camera-dialog video{width:100%;max-height:60vh;object-fit:cover;background:#071b10;border-radius:14px}.camera-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 @media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{position:fixed;z-index:20;inset:0 auto 0 0;width:280px;min-height:100dvh;transform:translateX(-105%);transition:transform .2s}.sidebar.open{transform:translateX(0)}.scrim.show{display:block;position:fixed;inset:0;background:#071b10a8;z-index:19}.mobile-menu{display:block}.content{padding:20px}.chat-layout{grid-template-columns:1fr}.chat-side{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{padding:0 16px}}
 @media(max-width:620px){.content{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile,.panel{padding:13px}.hero{padding:20px}.hero-mark{display:none}.stats{grid-template-columns:1fr 1fr}.dayrow{grid-template-columns:1fr}.tool-grid{grid-template-columns:1fr}.chat-side{grid-template-columns:1fr}.chat-panel{min-height:68vh}.chat-messages{max-height:52vh;min-height:340px;padding:13px}.bubble{max-width:94%}.composer{padding:10px}.composer-bottom .btn{padding:10px}.topbar .sub{display:none}}
+
+/* Krushi Kavach premium experience */
+:root{--bg:#f4f7f2;--panel:#fff;--ink:#17291e;--muted:#718076;--line:#e2e9e1;--green:#17633d;--green2:#103b2a;--shadow:0 12px 34px rgba(20,55,33,.065)}
+body{background:radial-gradient(ellipse at 85% 0%,#e7f0e3 0,transparent 36%),#f5f7f3;letter-spacing:-.01em}
+.sidebar{background:radial-gradient(ellipse at 10% 0%,#28583b 0,transparent 36%),linear-gradient(165deg,#102f22,#0a241a);padding:25px 17px;border-right:1px solid #ffffff10}
+.brand{padding:5px 8px 22px}.logo{width:46px;height:46px;border-radius:16px;background:linear-gradient(145deg,#f2f8e8,#cde6b6);box-shadow:0 8px 22px #0002}
+.brand strong{font-size:17px;letter-spacing:-.035em}.brand small{font-size:11px;letter-spacing:.02em}
+.nav{gap:7px}.nav button{padding:12px 13px;border:1px solid transparent;font-size:13px;color:#d8e7dc;transition:background .18s,border-color .18s,transform .18s}
+.nav button:hover{background:#ffffff12;transform:translateX(2px)}.nav button.active{background:linear-gradient(90deg,#ffffff1b,#ffffff09);border-color:#ffffff12;box-shadow:inset 3px 0 #d8edaa;color:#fff}
+.profilebox{background:linear-gradient(135deg,#ffffff14,#ffffff08);border-color:#ffffff20;line-height:1.65}
+.topbar{height:72px;background:#ffffffdf;border-bottom-color:#e5ebe4;padding:0 clamp(16px,3vw,34px)}
+.topbar h1{font-weight:750;letter-spacing:-.035em}.topbar .sub{background:#edf5e9;color:#42694e;padding:7px 11px;border-radius:99px;font-weight:650}
+.content{width:min(1280px,100%);padding:clamp(18px,3vw,36px)}
+.hero{min-height:245px;padding:clamp(25px,4vw,42px);border-radius:27px;background:radial-gradient(circle at 80% 0%,#ffffff26,transparent 28%),radial-gradient(circle at 100% 100%,#b6d88922,transparent 35%),linear-gradient(120deg,#102f22 0%,#18583a 58%,#2e7546 100%);box-shadow:0 20px 50px #153b241f}
+.hero h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.055em;max-width:650px}.hero p{font-size:15px;line-height:1.75;max-width:610px;color:#d9e9dd}
+.hero-mark{font-size:clamp(66px,8vw,100px);filter:drop-shadow(0 12px 15px #0003);transform:rotate(-8deg)}
+.live-dot{display:inline-block;width:7px;height:7px;background:#b7e58c;border-radius:50%;margin:0 7px 1px 0;box-shadow:0 0 0 4px #b7e58c22}
+.stats{gap:14px;margin-top:17px}.stat{border:1px solid #e5ebe3;border-radius:18px;padding:17px 18px;box-shadow:0 8px 24px #183b2408}.stat b{font-size:23px;letter-spacing:-.04em;color:#17452e}.stat span{display:block;margin-top:3px;line-height:1.45}
+.section-title{margin-top:31px}.section-title h2{font-size:21px;letter-spacing:-.035em}.section-title p{margin-top:3px}
+.grid{gap:15px}.tile,.panel{border:1px solid #e5ebe4;border-radius:19px;box-shadow:0 9px 26px rgba(22,55,33,.045);background:rgba(255,255,255,.94)}
+.tile{min-height:145px;padding:19px;position:relative;overflow:hidden}.tile:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-45px;top:-48px;background:#e9f2e5;transition:transform .25s}.tile:hover:after{transform:scale(1.45)}
+.tile .tileico{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#eff6eb;font-size:23px;position:relative;z-index:1}
+.tile h3{font-size:15px;letter-spacing:-.02em;margin-top:13px}.tile p{font-size:12.5px;line-height:1.55;max-width:290px}
+.panel{padding:20px}.viewhead h2{font-size:29px;letter-spacing:-.045em}.viewhead p{font-size:13.5px}
+.btn{border-radius:12px;font-size:13px;font-weight:700;min-height:40px;box-shadow:0 2px 4px #102f2208}.btn.primary{background:linear-gradient(135deg,#1c7045,#145534);box-shadow:0 7px 16px #17633d22}.btn.primary:hover{filter:brightness(1.07)}
+.field input,.field select,.field textarea,.chat-input{border-color:#dfe8df;border-radius:12px;min-height:43px;background:#fcfefb}
+.chat-layout{grid-template-columns:minmax(0,1fr) 270px;gap:17px}.chat-panel{border-radius:21px;box-shadow:0 12px 34px #183b2409}.chat-messages{background:linear-gradient(180deg,#fbfdf9,#fff);min-height:460px;padding:24px}
+.welcome{padding:42px 18px}.welcome .big{display:inline-grid;place-items:center;width:76px;height:76px;background:#eef6e9;border-radius:25px;font-size:39px}.welcome h2{font-size:22px;letter-spacing:-.04em}.welcome p{font-size:13px;line-height:1.7}
+.bubble{padding:13px 16px;line-height:1.7;font-size:14px;border-radius:17px}.bubble.user{background:#e8f4e3;border-color:#d6e8ce}.bubble.model,.bubble.wait{box-shadow:0 4px 14px #183b2408}
+.composer{padding:15px;background:#fff}.composer-top{gap:7px}.composer-top .btn{min-height:36px;padding:7px 11px}.chat-input{min-height:54px;padding:13px 14px;font-size:14px}.composer-bottom .btn{min-width:82px;min-height:49px}
+.chat-side .panel{padding:17px}.chat-side .panel h3{font-size:14px;letter-spacing:-.02em}
+.prompt-dock{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-5px 0 15px}
+.prompt-label{font-size:10px;letter-spacing:1.2px;font-weight:800;color:#829087;margin-right:2px}
+.prompt-chip{border:1px solid #e0e9de;background:#fff;color:#385c43;border-radius:99px;padding:8px 12px;font-size:11px;font-weight:650;box-shadow:0 3px 10px #193b2407;transition:all .16s}
+.prompt-chip:hover{background:#edf6e9;border-color:#bfd7b7;transform:translateY(-1px)}
+.weather-now{border-radius:19px;padding:23px;background:radial-gradient(circle at 100% 0%,#ffffffb0,transparent 45%),linear-gradient(120deg,#e7f3e3,#f8fbf5);border-color:#d7e8d1}
+.day{border-radius:16px;padding:16px}.callout{border-radius:15px;line-height:1.65}
+.footer{padding:22px 18px;color:#89958b}
+.camera-dialog{border-radius:23px;padding:19px}.camera-dialog video{border-radius:17px}
+button,a{-webkit-tap-highlight-color:transparent}
+@media(max-width:900px){.sidebar{box-shadow:18px 0 55px #071b1050}.chat-layout{grid-template-columns:1fr}.chat-side{grid-template-columns:repeat(2,minmax(0,1fr))}.content{padding:22px}}
+@media(max-width:620px){.content{padding:14px}.hero{min-height:0;border-radius:22px}.hero h2{font-size:30px}.hero p{font-size:13px}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:19px}.grid{gap:9px}.tile{min-height:137px;padding:13px}.tile .tileico{width:39px;height:39px}.tile h3{font-size:13px}.tile p{font-size:11px}.prompt-dock{margin:0 0 12px}.prompt-label{width:100%}.prompt-chip{font-size:10px;padding:7px 10px}.chat-messages{padding:14px}.panel{padding:15px}.viewhead h2{font-size:25px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style></head>
 <body>
 <div class="scrim" id="scrim"></div>
@@ -37,7 +81,7 @@
  <header class="topbar"><button class="mobile-menu" id="menubtn" aria-label="Open navigation">☰</button><h1 id="pageTitle">Overview</h1><span class="sub">India-first • Farmer-first</span></header>
  <div class="content">
   <section class="view" id="view-home">
-   <div class="hero"><div><div class="eyebrow">Your farm. Your future.</div><h2>Smarter farming starts here.</h2><p>Ask questions, understand crop symptoms, check local weather and plan your farm decisions with one simple digital companion.</p><div style="margin-top:17px"><button class="btn" style="background:#fff;color:#17472e;border:0" data-go="chat">Talk to Krushi AI&nbsp; →</button></div></div><div class="hero-mark">🌾</div></div>
+   <div class="hero"><div><div class="eyebrow"><span class="live-dot"></span> YOUR FARM. YOUR FUTURE.</div><h2>Smarter farming starts here.</h2><p>Ask questions, understand crop symptoms, check local weather and plan your farm decisions with one simple digital companion.</p><div style="margin-top:17px"><button class="btn" style="background:#fff;color:#17472e;border:0" data-go="chat">Talk to Krushi AI&nbsp; →</button></div></div><div class="hero-mark">🌾</div></div>
    <div class="stats"><div class="stat"><b>22</b><span>Scheduled Indian languages supported by AI</span></div><div class="stat"><b>36</b><span>States & union territories listed</span></div><div class="stat"><b>24×7</b><span>Digital access (internet required)</span></div></div>
    <div class="section-title"><div><h2>Farm tools</h2><p>Choose what you need today.</p></div></div>
    <div class="grid">
@@ -51,7 +95,14 @@
    </div>
   </section>
   <section class="view" id="view-chat" hidden>
-   <div class="viewhead"><h2>Krushi AI</h2><p>Ask in your language. Add a crop photo for visual guidance.</p></div>
+   <div class="viewhead"><h2>Krushi AI</h2><p>Your farming companion, ready to help in your language.</p></div>
+   <div class="prompt-dock" aria-label="Suggested questions">
+    <span class="prompt-label">TRY ASKING</span>
+    <button type="button" class="prompt-chip" data-prompt="My crop leaves are turning yellow. What details should I check first?">🍃 Yellow leaves</button>
+    <button type="button" class="prompt-chip" data-prompt="Help me plan irrigation for my crop. What information do you need?">💧 Irrigation help</button>
+    <button type="button" class="prompt-chip" data-prompt="How can I identify and monitor pests using safe integrated pest management?">🐛 Pest guidance</button>
+    <button type="button" class="prompt-chip" data-prompt="What should I consider before sowing my crop this season?">🌱 Sowing advice</button>
+   </div>
    <div class="chat-layout"><div class="panel chat-panel"><div class="chat-messages" id="messages" aria-live="polite"></div>
     <div class="composer"><div class="preview" id="preview" hidden><img id="previewImg" alt="Selected crop"><span class="note">Photo ready to send</span><button class="btn" id="removePhoto">Remove</button></div>
      <div class="composer-top"><button class="btn" id="cameraBtn" type="button">📷 Camera</button><label class="btn">🖼 Gallery<input id="gallery" type="file" accept="image/*" hidden></label><input id="camera" type="file" accept="image/*" capture="environment" hidden><button class="btn" id="mic">🎙 Speak</button><button class="btn" id="clearChat">＋ New chat</button></div>

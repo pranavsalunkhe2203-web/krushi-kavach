@@ -1,62 +1,50 @@
 # Krushi Kavach (कृषी कवच)
 
-A free, lightweight farmer app in **Marathi and Hindi** that works on any phone and can be installed on the home screen like a normal app (PWA).
+A free AI farming companion for Indian farmers, with a premium responsive interface and installable PWA experience.
 
-## Features
+## Farmer features
 
-1. **Live village weather and alerts**
-   - Search any village or town, or use your current location
-   - Current temperature, rain probability, wind speed and a 3-day forecast
-   - Alerts for strong wind, heavy rain, thunderstorms, heat and cold, with simple farming advice
-   - Powered by the free [Open-Meteo](https://open-meteo.com) API (no API key needed)
+- Krushi AI chat powered by the existing Cloudflare Worker and Google Gemini integration.
+- Crop-photo upload from gallery and camera capture (camera access requires HTTPS and permission).
+- Voice typing and read-aloud where supported by the browser.
+- Indian language selection and state/district context.
+- Weather search and location-based 3-day forecast using Open-Meteo.
+- Farm revenue, cultivation-cost and indicative insurance calculator.
+- Indicative crop calendar for common crops.
+- Soil and irrigation checklists.
+- Official government scheme and market-resource links.
+- Browser-local chat history and installable PWA.
 
-2. **Crop disease and pest advisor**
-   - Crops: Cotton, Banana, Wheat, Soybean
-   - Pick the symptoms (yellow leaves, spots, insects, wilting and more)
-   - Get likely diseases or pests, low-cost home remedies and Agriculture Department advice
-   - Links to nearby Krishi Seva Kendra (Google Maps) and the Kisan Call Centre (1800-180-1551)
-   - Works offline. Optional AI advice using your own free Gemini API key (stored only on your device)
+## Important limitations
 
-3. **Mandi price and crop insurance calculator**
-   - Enter land area (acres), expected yield, price and cost
-   - See the estimated farmer premium, total cover and expected profit
-   - Quick links to Agmarknet and the PMFBY portal
-
-## Languages
-
-Marathi and Hindi (switch from the top of the app).
+- Chat history and farm preferences are stored in the current browser; there is no account-based cloud sync.
+- Weather availability depends on internet connectivity and Open-Meteo.
+- Crop calendar entries are broad guidance, not district-specific recommendations.
+- Farm calculator outputs are estimates, not official quotations or guarantees.
+- AI crop-photo analysis is informational and is not a confirmed diagnosis. Confirm high-risk decisions with a local KVK or qualified agriculture officer.
+- The marketplace is informational only; it does not accept orders or payments.
+- The app is free for farmers. No advertising, company portal, or monetisation features are included in this release.
 
 ## Run locally
 
-Open `index.html` in any browser. For location (GPS) and installing as an app, host it on HTTPS, for example with GitHub Pages.
+Serve the project over localhost (for example, VS Code Live Server). Camera and geolocation features require a secure context such as HTTPS or localhost.
 
 ## Deploy on GitHub Pages
 
-1. Upload all files to the root of this repository.
-2. Go to **Settings, then Pages**.
-3. Under **Source** choose **Deploy from a branch**, branch `main`, folder `/ (root)`.
-4. Your app will be live at `https://YOUR-USERNAME.github.io/krushi-kavach/`.
+1. Upload the frontend files to the root of the repository.
+2. In GitHub, open Settings → Pages.
+3. Choose Deploy from a branch, branch `main`, folder `/ (root)`.
+4. The site will be available at `https://YOUR-USERNAME.github.io/krushi-kavach/`.
 
-## Project files
+## Project structure
 
-| File | Purpose |
-|------|---------|
-| `index.html` | The whole app (UI, data, logic) |
-| `manifest.json` | Makes the app installable |
-| `sw.js` | Offline support (service worker) |
-| `icon-192.png`, `icon-512.png` | App icons |
+- `chat.html` — farmer-facing app interface.
+- `app.js` — chat, camera, voice, weather, calculator, calendar and PWA logic.
+- `manifest.json` — installable app metadata.
+- `sw.js` — service-worker cache and offline shell.
+- `worker/` — existing Cloudflare Worker backend (kept unchanged in this UI upgrade).
 
-## Editing the data
+## Safety
 
-- Crop diseases and remedies: edit the `DIS` list in `index.html`
-- Insurance and price defaults: edit the `BM` object in `index.html`
+Never commit API keys or `.dev.vars`. Keep the Gemini API key in the Cloudflare Worker secret store. Verify scheme eligibility and deadlines on official government portals. Never use unverified pesticide doses; consult local agriculture experts.
 
-## Disclaimer
-
-- Insurance premium, mandi price, yield and cost values are **estimates**. Please check your district's notified sum insured, premium rates and scheme rules on [pmfby.gov.in](https://pmfby.gov.in) or with the Agriculture Department.
-- Disease and pest suggestions are general guidance, not a professional diagnosis. Chemical doses are intentionally not given. Always confirm with your local Krishi Seva Kendra or Krishi Vigyan Kendra (KVK) before using any pesticide.
-- Weather data comes from Open-Meteo and may not be accurate for every village.
-
-## License
-
-MIT License. Free to use and modify.
