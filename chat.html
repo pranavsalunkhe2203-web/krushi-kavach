@@ -1,93 +1,81 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Krushi Kavach — Your AI Farming Partner</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b2a"><meta name="description" content="Krushi Kavach — AI farming assistant for Indian farmers">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<title>Krushi Kavach — Farmer's Digital Companion</title>
 <style>
-:root{--bg:#f7faf6;--side:#edf4ec;--ink:#17261b;--line:#d5e1d2;--leaf:#26723b;--muted:#607264;color-scheme:light}
-
-*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;background:var(--bg);color:var(--ink);font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
-aside{width:270px;background:linear-gradient(160deg,#eaf4e9,#f4f8f1);padding:20px 14px;display:flex;flex-direction:column;gap:12px;overflow:auto;border-right:1px solid var(--line)}
-main{flex:1;display:flex;flex-direction:column;min-width:0}
-button,select,input,textarea{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-width:100%}
-button{cursor:pointer;transition:background .15s,border-color .15s}button:hover{border-color:var(--leaf)}.go{background:var(--leaf);color:#fff;border-color:var(--leaf);font-weight:650;padding-inline:18px}.go:hover{background:#1e5e30}
-#log{flex:1;overflow:auto;padding:28px 20px 20px}#log>*{max-width:780px;margin:0 auto 18px}
-.m{white-space:normal;overflow-wrap:anywhere}.user{background:#e8f1e6;padding:12px 16px;border-radius:16px 16px 4px 16px;margin-left:auto!important;max-width:min(78%,780px)!important}.model{padding:3px 2px}.model p{margin:0 0 12px}.model h1,.model h2,.model h3{line-height:1.3;margin:18px 0 8px}.model ul,.model ol{padding-left:24px;margin:8px 0 14px}.model li{margin:4px 0}.model code{background:#e9eee8;padding:2px 5px;border-radius:5px}.model strong{font-weight:750;color:#183f25}.thinking{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;padding:10px 2px}.spinner{width:17px;height:17px;border:2px solid #c9d9c9;border-top-color:var(--leaf);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-footer{display:flex;gap:10px;padding:16px 20px 20px;flex-wrap:wrap;border-top:1px solid var(--line);background:#fff}textarea{flex:1;min-width:180px;resize:none;min-height:52px;max-height:150px;outline:none}textarea:focus,input:focus,select:focus{border-color:var(--leaf);outline:2px solid #26723b22}#photo{max-width:210px}aside strong{font-size:19px}aside small{color:var(--muted)}#chats{display:grid;gap:6px}#chats button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#menu{display:none;margin:8px;align-self:start}
-@media(max-width:700px){aside{display:none;position:fixed;inset:0 20% 0 0;width:auto;z-index:2}aside.open{display:flex}#menu{display:block}}
-</style>
-<aside id="side"><strong>🌿 Krushi Kavach</strong><small>Your AI farming partner</small><button id="new" class="go">New chat</button>
-<label>Answer language<br><select id="language"></select></label>
-<label>State or UT<br><select id="state"></select></label>
-<input id="district" placeholder="District">
-<div id="chats"></div><button id="del">Delete this chat</button><a href="./">Weather and calculator</a>
-<small>Founded by Pranav Salunkhe<br>AI powered by Google Gemini.<br>Chats stay on this device. AI can make mistakes; verify important farm decisions.</small></aside>
-<main><button id="menu">Menu</button><div id="log" aria-live="polite"></div>
-<footer><input type="file" id="photo" accept="image/jpeg,image/png,image/webp" aria-label="Crop photo"><textarea id="q" rows="2" dir="auto" placeholder="Ask about your crop" aria-label="Question"></textarea><button id="send" class="go">Send</button></footer></main>
-<script>
-const API = 'https://krushi-kavach-api.pranavmore2203.workers.dev';// paste your Worker URL here after deploying
-const $ = id => document.getElementById(id);
-const fill = (el, s) => s.split(',').forEach(v => el.add(new Option(v)));
-fill($('language'), 'Marathi,Hindi,English,Assamese,Bengali,Bodo,Dogri,Gujarati,Kannada,Kashmiri,Konkani,Maithili,Malayalam,Manipuri,Nepali,Odia,Punjabi,Sanskrit,Santali,Sindhi,Tamil,Telugu,Urdu');
-fill($('state'), 'Maharashtra,Andhra Pradesh,Arunachal Pradesh,Assam,Bihar,Chhattisgarh,Goa,Gujarat,Haryana,Himachal Pradesh,Jharkhand,Karnataka,Kerala,Madhya Pradesh,Manipur,Meghalaya,Mizoram,Nagaland,Odisha,Punjab,Rajasthan,Sikkim,Tamil Nadu,Telangana,Tripura,Uttar Pradesh,Uttarakhand,West Bengal,Andaman and Nicobar Islands,Chandigarh,Dadra and Nagar Haveli and Daman and Diu,Delhi,Jammu and Kashmir,Ladakh,Lakshadweep,Puducherry');
-let chats = [], cur = 0, stop;
-try { chats = JSON.parse(localStorage.kkChats || '[]'); const p = JSON.parse(localStorage.kkPrefs || '{}'); for (const k in p) $(k).value = p[k]; } catch {}
-if (!chats.length) chats = [[]];
-const save = () => { try { localStorage.kkChats = JSON.stringify(chats); localStorage.kkPrefs = JSON.stringify({ language: $('language').value, state: $('state').value, district: $('district').value }); } catch {} };
-const add = (cls, t) => { const d = document.createElement('div'); d.className = cls; d.dir = 'auto'; if (cls.includes('model')) renderMarkdown(d, t); else d.textContent = t; $('log').append(d); return d; };
-// Render a safe, small Markdown subset without inserting user/AI HTML.
-function renderMarkdown(el, source) {
-  el.replaceChildren();
-  const inline = (parent, line) => {
-    const re = /(\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`)/g; let at = 0, m;
-    while ((m = re.exec(line))) { if (m.index > at) parent.append(document.createTextNode(line.slice(at, m.index))); const node = document.createElement(m[2] ? 'strong' : m[3] ? 'em' : 'code'); node.textContent = m[2] || m[3] || m[4]; parent.append(node); at = re.lastIndex; }
-    if (at < line.length) parent.append(document.createTextNode(line.slice(at)));
-  };
-  let list = null;
-  for (const raw of String(source || '').split(/\r?\n/)) {
-    const line = raw.trim(); if (!line) { list = null; continue; }
-    const heading = line.match(/^(#{1,3})\s+(.+)$/);
-    const bullet = line.match(/^[-*]\s+(.+)$/); const numbered = line.match(/^\d+[.)]\s+(.+)$/);
-    if (heading) { list = null; const h = document.createElement('h' + heading[1].length); inline(h, heading[2]); el.append(h); }
-    else if (bullet || numbered) { const tag = bullet ? 'ul' : 'ol'; if (!list || list.tagName.toLowerCase() !== tag) { list = document.createElement(tag); el.append(list); } const li = document.createElement('li'); inline(li, (bullet || numbered)[1]); list.append(li); }
-    else { list = null; const p = document.createElement('p'); inline(p, line); el.append(p); }
-  }
-}
-function draw() {
-  $('log').textContent = '';
-  if (!chats[cur].length) add('m', 'Ask a farming question, or attach a photo of the affected leaf.');
-  chats[cur].forEach(m => add('m ' + m.role, m.text));
-  $('chats').textContent = '';
-  chats.forEach((c, i) => { const b = document.createElement('button'); b.textContent = (c[0]?.text || 'New chat').slice(0, 28); b.onclick = () => { if (stop) return; cur = i; $('side').className = ''; draw(); }; $('chats').append(b); });
-}
-async function send() {
-  if (stop) return stop.abort();
-  const q = $('q').value.trim(), file = $('photo').files[0];
-  if (!q && !file) return;
-  if (!API) return add('m', 'AI chat is not set up yet. The app owner needs to add the server address.');
-  if (file && file.size > 4e6) return add('m', 'Choose a photo smaller than 4 MB.');
-  const chat = chats[cur];
-  chat.push({ role: 'user', text: q || 'Check this crop photo.' }); $('q').value = ''; $('photo').value = ''; draw();
-  const out = document.createElement('div'); out.className = 'thinking'; out.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Krushi AI is thinking…</span>'; $('log').append(out); let answer = '';
-  stop = new AbortController(); $('send').textContent = 'Stop';
-  try {
-    const image = file && { type: file.type, data: await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(file); }) };
-    const res = await fetch(API, { method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: chat, image, language: $('language').value, state: $('state').value, district: $('district').value }) });
-    if (!res.ok) throw Error((await res.json()).error);
-    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader(); let buf = '';
-    for (;;) {
-      const { value, done } = await reader.read(); if (done) break;
-      const lines = (buf += value).split('\n'); buf = lines.pop();
-      for (const l of lines) if (l.startsWith('data:')) { answer += JSON.parse(l.slice(5)).candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || ''; if (answer) { out.className = 'm model'; renderMarkdown(out, answer); $('log').scrollTop = $('log').scrollHeight; } }
-    }
-    if (!answer) throw Error('No answer received. Try again.');
-    $('photo').value = '';
-  } catch (e) { if (!answer) { out.className = 'm'; out.textContent = e.name === 'AbortError' ? 'Stopped.' : 'Could not get an answer: ' + e.message; } }
-  if (answer) chat.push({ role: 'model', text: answer }); else chat.pop();
-  stop = null; $('send').textContent = 'Send'; save();
-}
-$('send').onclick = send;
-$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
-$('new').onclick = () => { if (stop) return; chats.unshift([]); cur = 0; $('side').className = ''; draw(); };
-$('del').onclick = () => { if (stop) return; chats.splice(cur, 1); if (!chats.length) chats = [[]]; cur = 0; save(); draw(); };
-$('menu').onclick = () => $('side').classList.add('open');
-['language', 'state', 'district'].forEach(k => $(k).onchange = save);
-draw();
-</script></html>
+:root{--bg:#f3f7f1;--panel:#fff;--ink:#17271d;--muted:#68786d;--line:#dce7dc;--green:#17643b;--green2:#0e3c29;--lime:#d8edbd;--gold:#e9bd52;--shadow:0 12px 35px #173b2410}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e9bd52;outline-offset:2px}
+.shell{min-height:100dvh;display:grid;grid-template-columns:270px minmax(0,1fr)}.sidebar{background:linear-gradient(165deg,#123b2a,#0c2e21);color:#f4fff4;padding:22px 16px;display:flex;flex-direction:column;gap:15px;min-height:100dvh}.brand{display:flex;align-items:center;gap:11px;padding:4px 7px 16px}.logo{width:42px;height:42px;border-radius:14px;background:#e5f3d5;color:#174a30;display:grid;place-items:center;font-size:23px}.brand strong{display:block;font-size:17px}.brand small{color:#b7d1be}.navlabel{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:#9fbea9;padding:4px 10px}.nav{display:grid;gap:5px}.nav button,.side-action{border:0;background:transparent;color:#e5f2e8;text-align:left;padding:11px 12px;border-radius:12px;display:flex;align-items:center;gap:11px}.nav button:hover,.nav button.active,.side-action:hover{background:#ffffff18}.nav button.active{box-shadow:inset 3px 0 var(--gold);color:white}.nav .ico{width:23px;text-align:center;font-size:18px}.side-bottom{margin-top:auto;display:grid;gap:10px}.profilebox{background:#ffffff12;border:1px solid #ffffff20;border-radius:14px;padding:12px;font-size:12px;color:#c5d8ca}.profilebox b{color:#fff}.main{min-width:0;min-height:100dvh;display:flex;flex-direction:column}.topbar{height:68px;background:#ffffffd9;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 26px;position:sticky;top:0;z-index:5}.topbar h1{font-size:17px;margin:0}.topbar .sub{font-size:12px;color:var(--muted);margin-left:auto}.mobile-menu{display:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px}.content{width:min(1120px,100%);margin:0 auto;padding:28px;flex:1}.view[hidden]{display:none!important}.hero{background:linear-gradient(120deg,#123b2a,#236e43);color:white;border-radius:23px;padding:27px;display:flex;justify-content:space-between;gap:20px;align-items:center;box-shadow:var(--shadow)}.hero h2{font-size:clamp(23px,3vw,34px);line-height:1.15;margin:0 0 10px}.hero p{color:#d4e8d8;margin:0;max-width:650px}.hero-mark{font-size:65px;opacity:.9}.eyebrow{color:#9cc99f;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700}.section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:25px 0 12px}.section-title h2{margin:0;font-size:19px}.section-title p{margin:0;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.tile,.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:var(--shadow)}.tile{cursor:pointer;text-align:left;transition:transform .15s,border-color .15s}.tile:hover{transform:translateY(-2px);border-color:#91b99a}.tile .tileico{font-size:25px}.tile h3{margin:9px 0 4px;font-size:15px}.tile p{margin:0;color:var(--muted);font-size:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}.stat{background:#fff;border:1px solid var(--line);padding:14px;border-radius:15px}.stat b{display:block;font-size:18px}.stat span{color:var(--muted);font-size:12px}.viewhead{margin:0 0 18px}.viewhead h2{margin:0;font-size:25px}.viewhead p{margin:5px 0 0;color:var(--muted)}.formrow{display:flex;gap:9px;flex-wrap:wrap;align-items:end}.field{display:grid;gap:5px;flex:1;min-width:170px}.field label{font-size:12px;color:var(--muted);font-weight:650}.field input,.field select,.field textarea,.chat-input{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 12px;color:var(--ink)}.btn{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 14px;color:var(--ink);font-weight:650}.btn.primary{background:var(--green);border-color:var(--green);color:white}.btn.dark{background:var(--green2);border-color:var(--green2);color:white}.btn:disabled{opacity:.55;cursor:not-allowed}.muted{color:var(--muted)}.note{font-size:12px;color:var(--muted)}.chat-layout{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:16px;align-items:start}.chat-panel{padding:0;overflow:hidden;display:flex;flex-direction:column;min-height:590px}.chat-messages{padding:20px;display:flex;flex-direction:column;gap:13px;min-height:430px;max-height:62vh;overflow:auto}.welcome{margin:auto;text-align:center;max-width:490px;padding:35px 15px}.welcome .big{font-size:45px}.welcome h2{margin:10px 0 6px}.welcome p{color:var(--muted);margin:0}.bubble{max-width:min(86%,720px);padding:12px 15px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{background:#e2f0df;border:1px solid #c9e0c6;align-self:flex-end;border-bottom-right-radius:4px}.bubble.model,.bubble.wait{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}.bubble-tools{display:flex;gap:8px;margin-top:7px}.bubble-tools button{border:0;background:transparent;color:var(--green);font-size:12px}.composer{border-top:1px solid var(--line);padding:13px;background:#fbfdf9}.composer-top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px}.composer-bottom{display:flex;gap:9px;align-items:end}.chat-input{resize:vertical;min-height:48px;max-height:150px;flex:1}.preview{display:flex;align-items:center;gap:10px;margin-bottom:10px}.preview img{width:64px;height:64px;object-fit:cover;border-radius:10px}.chat-side{display:grid;gap:12px}.chat-side .panel h3{font-size:14px;margin:0 0 7px}.history{display:grid;gap:6px}.history-item{display:flex;gap:5px}.history-item button:first-child{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.history-item button{padding:7px;border:1px solid var(--line);background:#fff;border-radius:9px;font-size:12px}.result-list{display:grid;gap:10px;margin-top:14px}.weather-now{background:linear-gradient(120deg,#e9f5e7,#fff);border:1px solid #cfe3cf;border-radius:16px;padding:18px}.weather-now strong{font-size:30px}.dayrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.day{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px}.day b{display:block}.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.callout{padding:13px;border-radius:12px;background:#f1f7ec;border:1px solid #d8e8cf;font-size:13px}.list{padding-left:20px}.list li{margin:7px 0}.footer{padding:18px 28px;color:var(--muted);font-size:11px;text-align:center}.scrim{display:none}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{position:fixed;z-index:20;inset:0 auto 0 0;width:280px;min-height:100dvh;transform:translateX(-105%);transition:transform .2s}.sidebar.open{transform:translateX(0)}.scrim.show{display:block;position:fixed;inset:0;background:#071b10a8;z-index:19}.mobile-menu{display:block}.content{padding:20px}.chat-layout{grid-template-columns:1fr}.chat-side{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{padding:0 16px}}
+@media(max-width:620px){.content{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile,.panel{padding:13px}.hero{padding:20px}.hero-mark{display:none}.stats{grid-template-columns:1fr 1fr}.dayrow{grid-template-columns:1fr}.tool-grid{grid-template-columns:1fr}.chat-side{grid-template-columns:1fr}.chat-panel{min-height:68vh}.chat-messages{max-height:52vh;min-height:340px;padding:13px}.bubble{max-width:94%}.composer{padding:10px}.composer-bottom .btn{padding:10px}.topbar .sub{display:none}}
+</style></head>
+<body>
+<div class="scrim" id="scrim"></div>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="logo">🌱</div><div><strong>Krushi Kavach</strong><small>Farmer's digital companion</small></div></div>
+ <div class="navlabel">Workspace</div>
+ <nav class="nav" id="nav">
+  <button class="active" data-view="home"><span class="ico">⌂</span>Overview</button>
+  <button data-view="chat"><span class="ico">✦</span>Krushi AI</button>
+  <button data-view="weather"><span class="ico">☀</span>Weather</button>
+  <button data-view="calculator"><span class="ico">▦</span>Farm calculator</button>
+  <button data-view="calendar"><span class="ico">▣</span>Crop calendar</button>
+  <button data-view="soil"><span class="ico">♧</span>Soil & irrigation</button>
+  <button data-view="schemes"><span class="ico">▤</span>Government schemes</button>
+  <button data-view="market"><span class="ico">₹</span>Mandi & marketplace</button>
+ </nav>
+ <div class="side-bottom"><div class="profilebox"><b>Made for Indian farmers</b><br>Founded by Pranav Salunkhe<br>AI assistant powered by Google Gemini.</div><button class="side-action" id="install" hidden>＋ Install app</button></div>
+</aside>
+<main class="main">
+ <header class="topbar"><button class="mobile-menu" id="menubtn" aria-label="Open navigation">☰</button><h1 id="pageTitle">Overview</h1><span class="sub">India-first • Farmer-first</span></header>
+ <div class="content">
+  <section class="view" id="view-home">
+   <div class="hero"><div><div class="eyebrow">Your farm. Your future.</div><h2>Smarter farming starts here.</h2><p>Ask questions, understand crop symptoms, check local weather and plan your farm decisions with one simple digital companion.</p><div style="margin-top:17px"><button class="btn" style="background:#fff;color:#17472e;border:0" data-go="chat">Talk to Krushi AI&nbsp; →</button></div></div><div class="hero-mark">🌾</div></div>
+   <div class="stats"><div class="stat"><b>22</b><span>Scheduled Indian languages supported by AI</span></div><div class="stat"><b>36</b><span>States & union territories listed</span></div><div class="stat"><b>24×7</b><span>Digital access (internet required)</span></div></div>
+   <div class="section-title"><div><h2>Farm tools</h2><p>Choose what you need today.</p></div></div>
+   <div class="grid">
+    <button class="tile" data-go="chat"><span class="tileico">🤖</span><h3>AI farming assistant</h3><p>Ask questions in your language and share crop photos.</p></button>
+    <button class="tile" data-go="weather"><span class="tileico">🌦️</span><h3>Weather forecast</h3><p>Search your village or use your device location.</p></button>
+    <button class="tile" data-go="calculator"><span class="tileico">🧮</span><h3>Farm calculator</h3><p>Estimate revenue, cost, premium and profit.</p></button>
+    <button class="tile" data-go="calendar"><span class="tileico">🗓️</span><h3>Crop calendar</h3><p>Indicative seasonal planning by crop.</p></button>
+    <button class="tile" data-go="soil"><span class="tileico">💧</span><h3>Soil & irrigation</h3><p>Practical soil-health and water-management checklist.</p></button>
+    <button class="tile" data-go="schemes"><span class="tileico">🏛️</span><h3>Government schemes</h3><p>Official portals and farmer helplines.</p></button>
+    <button class="tile" data-go="market"><span class="tileico">📈</span><h3>Mandi & marketplace</h3><p>Find official market-price resources and buyer links.</p></button>
+   </div>
+  </section>
+  <section class="view" id="view-chat" hidden>
+   <div class="viewhead"><h2>Krushi AI</h2><p>Ask in your language. Add a crop photo for visual guidance.</p></div>
+   <div class="chat-layout"><div class="panel chat-panel"><div class="chat-messages" id="messages" aria-live="polite"></div>
+    <div class="composer"><div class="preview" id="preview" hidden><img id="previewImg" alt="Selected crop"><span class="note">Photo ready to send</span><button class="btn" id="removePhoto">Remove</button></div>
+     <div class="composer-top"><label class="btn">📷 Camera<input id="camera" type="file" accept="image/*" capture="environment" hidden></label><label class="btn">🖼 Gallery<input id="gallery" type="file" accept="image/*" hidden></label><button class="btn" id="mic">🎙 Speak</button><button class="btn" id="clearChat">＋ New chat</button></div>
+     <div class="composer-bottom"><textarea id="question" class="chat-input" rows="2" placeholder="Ask about your crop, pest, soil or farming…"></textarea><button class="btn primary" id="send">Send</button></div><div class="note" id="chatNote" role="status">AI guidance is informational. Confirm high-risk decisions with a KVK or qualified agriculture officer.</div>
+    </div></div>
+    <aside class="chat-side"><div class="panel"><h3>Your farm profile</h3><div class="field"><label>Answer language</label><select id="language"></select></div><div class="field" style="margin-top:9px"><label>State / UT</label><select id="state"></select></div><div class="field" style="margin-top:9px"><label>District (optional)</label><input id="district" placeholder="e.g. Nagpur"></div><p class="note">These details help the assistant localise its replies. They are stored in this browser.</p></div><div class="panel"><h3>Recent chats</h3><div class="history" id="history"></div><button class="btn" id="clearHistory" style="width:100%;margin-top:9px">Clear all history</button><p class="note">Chats are stored in this browser only. Shared devices may share this browser history. No account-based cloud sync yet.</p></div></aside>
+   </div>
+  </section>
+  <section class="view" id="view-weather" hidden><div class="viewhead"><h2>Weather for your farm</h2><p>Search an Indian village, town or city. Forecast data is provided by Open-Meteo.</p></div><div class="panel"><form class="formrow" id="weatherForm"><div class="field"><label>Village / town / city</label><input id="place" placeholder="e.g. Nagpur" required></div><button class="btn primary">Find weather</button><button class="btn" type="button" id="useLocation">Use my location</button></form><div id="placeResults" class="result-list"></div><div id="weatherResult" class="result-list"></div></div><p class="note">Forecasts are approximate and may differ from conditions on your farm. Check local advisories before spraying or irrigation.</p></section>
+  <section class="view" id="view-calculator" hidden><div class="viewhead"><h2>Farm calculator</h2><p>Estimate farm revenue, costs, insurance premium and net result from your own inputs.</p></div><div class="panel"><form id="calcForm" class="tool-grid"><div class="field"><label>Area (acres)</label><input id="acres" type="number" min="0" step="any" required></div><div class="field"><label>Expected yield (quintal / acre)</label><input id="yield" type="number" min="0" step="any" required></div><div class="field"><label>Expected price (₹ / quintal)</label><input id="price" type="number" min="0" step="any" required></div><div class="field"><label>Cost (₹ / acre)</label><input id="cost" type="number" min="0" step="any" required></div><div class="field"><label>Insured sum (₹ / acre, optional)</label><input id="insured" type="number" min="0" step="any" value="0"></div><div class="field"><label>Premium rate (%) optional</label><input id="premiumRate" type="number" min="0" step="any" value="0"></div><div><button class="btn primary">Calculate estimate</button></div></form><div id="calcResult" class="result-list"></div></div><p class="note">This is a planning calculator, not an official crop-insurance quotation or guarantee of market price.</p></section>
+  <section class="view" id="view-calendar" hidden><div class="viewhead"><h2>Crop calendar</h2><p>Indicative seasonal windows for planning. Verify dates with your local KVK and district agriculture department.</p></div><div class="panel"><div class="formrow"><div class="field"><label>State / region</label><select id="calState"></select></div><div class="field"><label>Crop</label><select id="crop"><option value="cotton">Cotton</option><option value="soybean">Soybean</option><option value="rice">Rice / Paddy</option><option value="wheat">Wheat</option><option value="chickpea">Chickpea / Gram</option><option value="maize">Maize</option><option value="sugarcane">Sugarcane</option><option value="pigeonpea">Pigeon pea / Tur</option></select></div><button class="btn primary" id="showCalendar" type="button">Show calendar</button></div><div id="calendarResult" class="result-list"></div></div></section>
+  <section class="view" id="view-soil" hidden><div class="viewhead"><h2>Soil & irrigation</h2><p>Build a simple checklist before making soil or water decisions.</p></div><div class="tool-grid"><div class="panel"><h3>Soil health checklist</h3><ul class="list"><li>Get a soil test from a government soil-testing laboratory or recognised lab.</li><li>Use the Soil Health Card recommendations for your specific field.</li><li>Record pH, organic carbon and available N-P-K rather than guessing.</li><li>Add organic matter where locally recommended and avoid unverified input mixtures.</li><li>Retest periodically and compare results for the same plot.</li></ul><a class="btn primary" href="https://soilhealth.dac.gov.in/" target="_blank" rel="noopener">Soil Health Card portal ↗</a></div><div class="panel"><h3>Water-management checklist</h3><ul class="list"><li>Check soil moisture below the surface before irrigating.</li><li>Prefer irrigation methods suited to crop, soil texture and field slope.</li><li>Repair leaks and maintain field channels or drip lines.</li><li>Avoid waterlogging; ensure field drainage before heavy rain.</li><li>Use local crop-stage advisories for irrigation timing.</li></ul><div class="callout">Exact irrigation quantity and schedule depend on crop stage, soil, weather and system. Ask your KVK for a field-specific schedule.</div></div></div></section>
+  <section class="view" id="view-schemes" hidden><div class="viewhead"><h2>Government schemes & support</h2><p>Use official portals to check current eligibility, deadlines and application status.</p></div><div class="grid">
+   <div class="tile"><span class="tileico">🌱</span><h3>PM-KISAN</h3><p>Official farmer-benefit portal and status services.</p><p><a href="https://pmkisan.gov.in/" target="_blank" rel="noopener">Open official portal ↗</a></p></div>
+   <div class="tile"><span class="tileico">🛡️</span><h3>PM Fasal Bima Yojana</h3><p>Crop insurance information and application resources.</p><p><a href="https://pmfby.gov.in/" target="_blank" rel="noopener">Open official portal ↗</a></p></div>
+   <div class="tile"><span class="tileico">🧪</span><h3>Soil Health Card</h3><p>Soil testing and nutrient-management resources.</p><p><a href="https://soilhealth.dac.gov.in/" target="_blank" rel="noopener">Open official portal ↗</a></p></div>
+   <div class="tile"><span class="tileico">📚</span><h3>AgriStack / Farmer services</h3><p>Check official state and central agriculture services.</p><p><a href="https://agriwelfare.gov.in/" target="_blank" rel="noopener">Agriculture ministry ↗</a></p></div>
+   <div class="tile"><span class="tileico">☎️</span><h3>Kisan Call Centre</h3><p>Farmer helpline: 1800-180-1551.</p><p>Confirm current service availability before calling.</p></div>
+   <div class="tile"><span class="tileico">🏢</span><h3>Krishi Vigyan Kendra</h3><p>Field-specific advice, demonstrations and local training.</p><p><a href="https://kvk.icar.gov.in/" target="_blank" rel="noopener">Find KVK resources ↗</a></p></div>
+  </div><p class="note">Scheme rules, dates and eligibility can change. Krushi Kavach does not submit applications or guarantee benefits.</p></section>
+  <section class="view" id="view-market" hidden><div class="viewhead"><h2>Mandi & marketplace</h2><p>Access market information and explore the future buyer network.</p></div><div class="grid">
+   <div class="tile"><span class="tileico">📊</span><h3>Agmarknet</h3><p>Official agricultural market price and arrivals information.</p><p><a href="https://agmarknet.gov.in/" target="_blank" rel="noopener">Open Agmarknet ↗</a></p></div>
+   <div class="tile"><span class="tileico">🧺</span><h3>e-NAM</h3><p>National Agriculture Market platform and mandi services.</p><p><a href="https://www.enam.gov.in/" target="_blank" rel="noopener">Open e-NAM ↗</a></p></div>
+   <div class="tile"><span class="tileico">🤝</span><h3>Krushi Kavach marketplace</h3><p>Farmer-to-buyer listings, verified buyers, quality testing and procurement are planned for a later release.</p><span class="note">Not yet accepting orders or payments.</span></div>
+  </div><div class="callout" style="margin-top:15px">We do not show invented live mandi prices. Always compare grade, quality, transport, commission and payment terms before selling.</div></section>
+ </div>
+ <footer class="footer">© <span id="year"></span> Krushi Kavach · Founded by Pranav Salunkhe · AI assistant powered by Google Gemini · Verify important decisions with qualified local experts.</footer>
+</main></div>
+<script src="app.js" defer></script>
+</body></html>
