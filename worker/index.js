@@ -20,14 +20,14 @@ export default {
     // Anonymous, opt-in product analytics. No chat text, photos, IP addresses or GPS are stored.
     if (path === '/analytics/event') {
       if (req.method !== 'POST') return fail(405, 'Use POST');
-      if (!env.ANALYTICS) return fail(503, 'Analytics database is not configured');
+      if (!env.krushi_kavach_analytics) return fail(503, 'Analytics database is not configured');
       let b; try { b = await req.json(); } catch { return fail(400, 'Bad request'); }
       const visitor = typeof b.visitorId === 'string' && /^[a-f0-9-]{20,40}$/i.test(b.visitorId) ? b.visitorId : '';
       const allowedEvents = ['app_open','chat_success','feature_weather','feature_calculator','feature_calendar','feature_soil','feature_schemes','feature_market','camera_open'];
       if (!visitor || !allowedEvents.includes(b.event)) return fail(400, 'Invalid analytics event');
       const state = typeof b.state === 'string' ? b.state.slice(0,80) : '';
       const district = typeof b.district === 'string' ? b.district.slice(0,80) : '';
-      await env.ANALYTICS.prepare('INSERT INTO events (visitor_id,event_type,state,district,created_at) VALUES (?,?,?,?,?)')
+      await env.krushi_kavach_analytics.prepare('INSERT INTO events (visitor_id,event_type,state,district,created_at) VALUES (?,?,?,?,?)')
         .bind(visitor,b.event,state,district,Math.floor(Date.now()/1000)).run();
       return json({ok:true},200,cors);
     }
@@ -36,17 +36,17 @@ export default {
       if (req.method !== 'GET') return fail(405, 'Use GET');
       const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i,'');
       if (!env.ADMIN_TOKEN || token.length < 24 || token !== env.ADMIN_TOKEN) return fail(401, 'Admin authentication failed');
-      if (!env.ANALYTICS) return fail(503, 'Analytics database is not configured');
+      if (!env.krushi_kavach_analytics) return fail(503, 'Analytics database is not configured');
       const now = Math.floor(Date.now()/1000), day = 86400;
       const [total, active7, today, events7, byState, byDistrict, daily, features] = await Promise.all([
-        env.ANALYTICS.prepare('SELECT COUNT(DISTINCT visitor_id) AS n FROM events').first(),
-        env.ANALYTICS.prepare('SELECT COUNT(DISTINCT visitor_id) AS n FROM events WHERE created_at >= ?').bind(now-7*day).first(),
-        env.ANALYTICS.prepare("SELECT COUNT(DISTINCT visitor_id) AS n FROM events WHERE event_type='app_open' AND created_at >= ?").bind(now-(now%day)).first(),
-        env.ANALYTICS.prepare('SELECT COUNT(*) AS n FROM events WHERE created_at >= ?').bind(now-7*day).first(),
-        env.ANALYTICS.prepare('SELECT COALESCE(NULLIF(state,\'\'),\'Not provided\') AS name, COUNT(DISTINCT visitor_id) AS users FROM events GROUP BY name ORDER BY users DESC LIMIT 15').all(),
-        env.ANALYTICS.prepare('SELECT COALESCE(NULLIF(district,\'\'),\'Not provided\') AS name, COUNT(DISTINCT visitor_id) AS users FROM events WHERE state=? GROUP BY name ORDER BY users DESC LIMIT 20').bind('Maharashtra').all(),
-        env.ANALYTICS.prepare('SELECT date(created_at,\'unixepoch\') AS day, COUNT(DISTINCT visitor_id) AS users FROM events WHERE created_at >= ? GROUP BY day ORDER BY day').bind(now-30*day).all(),
-        env.ANALYTICS.prepare('SELECT event_type AS name, COUNT(*) AS count FROM events WHERE created_at >= ? GROUP BY event_type ORDER BY count DESC').bind(now-30*day).all()
+        env.krushi_kavach_analytics.prepare('SELECT COUNT(DISTINCT visitor_id) AS n FROM events').first(),
+        env.krushi_kavach_analytics.prepare('SELECT COUNT(DISTINCT visitor_id) AS n FROM events WHERE created_at >= ?').bind(now-7*day).first(),
+        env.krushi_kavach_analytics.prepare("SELECT COUNT(DISTINCT visitor_id) AS n FROM events WHERE event_type='app_open' AND created_at >= ?").bind(now-(now%day)).first(),
+        env.krushi_kavach_analytics.prepare('SELECT COUNT(*) AS n FROM events WHERE created_at >= ?').bind(now-7*day).first(),
+        env.krushi_kavach_analytics.prepare('SELECT COALESCE(NULLIF(state,\'\'),\'Not provided\') AS name, COUNT(DISTINCT visitor_id) AS users FROM events GROUP BY name ORDER BY users DESC LIMIT 15').all(),
+        env.krushi_kavach_analytics.prepare('SELECT COALESCE(NULLIF(district,\'\'),\'Not provided\') AS name, COUNT(DISTINCT visitor_id) AS users FROM events WHERE state=? GROUP BY name ORDER BY users DESC LIMIT 20').bind('Maharashtra').all(),
+        env.krushi_kavach_analytics.prepare('SELECT date(created_at,\'unixepoch\') AS day, COUNT(DISTINCT visitor_id) AS users FROM events WHERE created_at >= ? GROUP BY day ORDER BY day').bind(now-30*day).all(),
+        env.krushi_kavach_analytics.prepare('SELECT event_type AS name, COUNT(*) AS count FROM events WHERE created_at >= ? GROUP BY event_type ORDER BY count DESC').bind(now-30*day).all()
       ]);
       return json({generatedAt:now, totalOptInBrowsers:total?.n||0, activeBrowsers7d:active7?.n||0, openedToday:today?.n||0, events7d:events7?.n||0, byState:byState.results||[], maharashtraDistricts:byDistrict.results||[], daily:daily.results||[], features:features.results||[]},200,cors);
     }

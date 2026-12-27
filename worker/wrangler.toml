@@ -13,6 +13,6 @@ simple = { limit = 10, period = 60 }
 
 # After creating the D1 database, replace REPLACE_WITH_DATABASE_ID.
 [[d1_databases]]
-binding = "ANALYTICS"
+binding = "krushi_kavach_analytics"
 database_name = "krushi-kavach-analytics"
-database_id = "REPLACE_WITH_DATABASE_ID"
+database_id = "380a0924-d51b-4a4c-8678-96df8f353e6d"
